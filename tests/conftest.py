@@ -4,16 +4,11 @@ import pytest
 from nicett6.cover import Cover
 from nicett6.tt6_cover import TT6Cover
 from nicett6.ttbus_device import TTBusDeviceAddress
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nice.const import DOMAIN
 
 from .const import CONTROLLER_INPUT, CONTROLLER_TITLE, TEST_SUBENTRY_1
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
-    yield
 
 
 @pytest.fixture(autouse=True)

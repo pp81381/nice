@@ -1,0 +1,97 @@
+[project]
+name = "nice-custom-component"
+version = "2.0.0"
+description = "A Home Assistant Integration for the Nice TT6 control unit for tubular motors"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14.2"
+dependencies = [
+    # From our manifest.json for our custom component
+    "nicett6-pp81381==0.37"
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit",
+    # Pinned temporarily until pytest-homeassistant is updated to 10.0.1
+    "habluetooth==9.0.0",
+    # Strictly for tests. Each release pins exactly one homeassistant version,
+    # plus the pytest and pytest-asyncio versions HA itself tests with. Keep the
+    # pin exact: the PyPI name also carries unrelated 2020 releases (0.1.x).
+    "pytest-homeassistant==2026.12.3",
+    # Not pulled in by pytest-homeassistant, but addopts uses --cov
+    "pytest-cov",
+    # Type checking. Bump alongside pytest-homeassistant to core's pin
+    "mypy==2.4.1",
+    # Keep in sync with the ruff-pre-commit rev in .pre-commit-config.yaml
+    "ruff==0.17.2",
+    # Ubuntu 26.04 runners no longer ship legacy zones (e.g. US/Pacific) used by the HA test harness
+    "tzdata",
+    "pytest-mock",
+]
+
+[tool.uv]
+# This repo is a Home Assistant custom component, not an installable package
+package = false
+
+[tool.uv.sources]
+# nicett6-pp81381 = { path = "../nicett6", editable = true }
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "D",  # pydocstyle
+    "E",  # pycodestyle errors
+    "F",  # pyflakes
+    "I",  # isort
+    "UP", # pyupgrade
+    "W",  # pycodestyle warnings
+]
+ignore = [
+    "D202", # No blank lines allowed after function docstring
+    "E501", # Line too long, handled by the formatter
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.isort]
+# will group `import x` and `from x import` of the same module.
+force-sort-within-sections = true
+known-first-party = ["custom_components", "tests"]
+forced-separate = ["tests"]
+combine-as-imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = [".git"]
+# -p no:respx: respx's auto-loaded pytest plugin imports httpx before
+# homeassistant can alias it to httpx2, which aborts the test run. We don't
+# use its respx_mock fixture; `import respx` in a test still works.
+addopts = "--cov=custom_components -p no:respx"
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["custom_components"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplemented()",
+    "if __name__ == '__main__':",
+    "main()",
+]
+fail_under = 84
+show_missing = true
+
+[tool.mypy]
+python_version = "3.14"
+follow_imports = "silent"
+ignore_missing_imports = true
+warn_incomplete_stub = true
+warn_redundant_casts = true
+warn_unused_configs = true

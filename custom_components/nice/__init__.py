@@ -104,7 +104,9 @@ async def async_migrate_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> bo
                 )
                 hass.config_entries.async_add_subentry(entry, subentry)
 
-                if device := device_registry.async_get_device({(DOMAIN, old_cover_id)}):
+                if device := device_registry.async_get_device_by_identifier(
+                    identifier=(DOMAIN, old_cover_id), config_entry_id=entry.entry_id
+                ):
                     device_registry.async_update_device(
                         device.id,
                         remove_config_entry_id=entry.entry_id,
@@ -122,7 +124,9 @@ async def async_migrate_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> bo
             version=2,
         )
 
-        if device := device_registry.async_get_device({(DOMAIN, old_controller_id)}):
+        if device := device_registry.async_get_device_by_identifier(
+            identifier=(DOMAIN, old_controller_id), config_entry_id=entry.entry_id
+        ):
             device_registry.async_update_device(
                 device.id,
                 new_identifiers={(DOMAIN, entry.entry_id)},

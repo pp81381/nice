@@ -6,7 +6,7 @@ from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nice.const import DOMAIN
 
@@ -101,29 +101,33 @@ def mock_config_entry_v1_added_to_hass(
 
 @pytest.fixture
 def mock_v1_devices(
+    hass: HomeAssistant,
     device_registry: dr.DeviceRegistry,
     mock_config_entry_v1_added_to_hass: MockConfigEntry,
 ) -> None:
-    for controller_id, controller_config in mock_config_entry_v1_added_to_hass.data[
-        "controllers"
-    ].items():
+    config_entry_id = mock_config_entry_v1_added_to_hass.entry_id
+    data = mock_config_entry_v1_added_to_hass.data
+    for controller_id, controller_config in data["controllers"].items():
         device_registry.async_get_or_create(
-            config_entry_id=mock_config_entry_v1_added_to_hass.entry_id,
+            config_entry_id=config_entry_id,
             identifiers={(DOMAIN, controller_id)},
             manufacturer="Nice",
             name=controller_config[CONF_NAME],
             model="Nice TT6 Control Unit",
         )
-    for cover_id, cover_config in mock_config_entry_v1_added_to_hass.data[
-        "covers"
-    ].items():
+    for cover_id, cover_config in data["covers"].items():
+        controller_device_id = dr.async_get_device_id_by_identifier(
+            hass,
+            (DOMAIN, cover_config["controller"]),
+            config_entry_id=config_entry_id,
+        )
         device_registry.async_get_or_create(
-            config_entry_id=mock_config_entry_v1_added_to_hass.entry_id,
+            config_entry_id=config_entry_id,
             identifiers={(DOMAIN, cover_id)},
             name=cover_config[CONF_NAME],
             manufacturer="Nice",
             model="Nice Tubular Motor",
-            via_device=(DOMAIN, cover_config["controller"]),
+            via_device_id=controller_device_id,
         )
 
 
@@ -177,14 +181,14 @@ async def test_async_migrate_entry_v1_to_v2_1(
     assert screen_subentry.unique_id == "02/04"
 
     device_registry = dr.async_get(hass)
-    updated_controller_device = device_registry.async_get_device(
-        identifiers={(DOMAIN, entry_id)}
+    updated_controller_device = device_registry.async_get_device_by_identifier(
+        identifier=(DOMAIN, entry_id), config_entry_id=entry_id
     )
-    updated_mask_device = device_registry.async_get_device(
-        identifiers={(DOMAIN, mask_subentry.subentry_id)}
+    updated_mask_device = device_registry.async_get_device_by_identifier(
+        identifier=(DOMAIN, mask_subentry.subentry_id), config_entry_id=entry_id
     )
-    updated_screen_device = device_registry.async_get_device(
-        identifiers={(DOMAIN, screen_subentry.subentry_id)}
+    updated_screen_device = device_registry.async_get_device_by_identifier(
+        identifier=(DOMAIN, screen_subentry.subentry_id), config_entry_id=entry_id
     )
     assert updated_controller_device is not None
     assert updated_mask_device is not None

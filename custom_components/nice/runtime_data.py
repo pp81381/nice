@@ -153,7 +153,7 @@ async def make_runtime_data(hass: HomeAssistant, entry: ConfigEntry) -> NiceRunt
     await controller_rtd.start(hass)
     controller_id = entry.entry_id
     device_registry = dr.async_get(hass)
-    device_registry.async_get_or_create(
+    controller_device = device_registry.async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, controller_id)},
         manufacturer="Nice",
@@ -172,7 +172,7 @@ async def make_runtime_data(hass: HomeAssistant, entry: ConfigEntry) -> NiceRunt
             name=cover_rtd.name,
             manufacturer="Nice",
             model="Nice Tubular Motor",
-            via_device=(DOMAIN, controller_id),
+            via_device_id=controller_device.id,
         )
         covers_rtd[cover_id] = cover_rtd
 

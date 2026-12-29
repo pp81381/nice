@@ -8,6 +8,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import UnitOfLength
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util.unit_system import METRIC_SYSTEM
 from nicett6.cover import Cover
@@ -86,7 +87,7 @@ class NiceCoverSensor(SensorEntity):
         self._value_fn = value_fn
         self._attr_unique_id = f"{cover_id}_{entity_description.key}"
         self._attr_should_poll = False
-        self._attr_device_info = {"identifiers": {(DOMAIN, cover_id)}}
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, cover_id)})
         self._attr_has_entity_name = True
         self._cover: Cover = cover
         self._updater = EntityUpdater(self.handle_update)

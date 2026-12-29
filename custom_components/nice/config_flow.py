@@ -2,7 +2,7 @@
 
 from typing import Any
 
-import voluptuous as vol
+import probatio as vol
 from homeassistant.config_entries import (
     SOURCE_RECONFIGURE,
     SOURCE_USER,
@@ -33,7 +33,7 @@ async def validate_serial_port(serial_port: str) -> bool:
     try:
         async with open_connection(serial_port):
             pass
-    except (ValueError, SerialException):
+    except ValueError, SerialException:
         # bad port:
         # serial.serialutil.SerialException: could not open port 'BAD': FileNotFoundError(2, 'The system cannot find the file specified.', None, 2)
         # bad protocol:
