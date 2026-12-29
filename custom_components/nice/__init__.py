@@ -77,7 +77,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> bo
             return False
         old_controller_id, old_controller_data = list(controllers.items())[0]
         new_data = old_controller_data.copy()
-        new_options : dict[str, Any] = {}
+        new_options: dict[str, Any] = {}
         new_title = f"NiceTT6: {new_data[CONF_NAME]}"
 
         covers: dict[str, dict[str, Any]] | None = entry.data.get("covers")

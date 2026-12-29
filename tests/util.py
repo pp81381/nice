@@ -1,6 +1,5 @@
 """Test utilities for the Nice integration."""
 
-
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
 

@@ -155,7 +155,7 @@ class CoverSubentryFlowHandler(ConfigSubentryFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         """Handle the cover step."""
-        errors : dict[str, str] = {}
+        errors: dict[str, str] = {}
 
         if user_input is not None:
             # TODO: Send a pos request to validate address, node

@@ -58,6 +58,7 @@ def get_suggested_values_from_schema(data_schema: vol.Schema) -> list[Any]:
         field.description.get("suggested_value") for field in data_schema.schema.keys()
     ]
 
+
 @asynccontextmanager
 async def dummy_open_connection(serial_port=None):
     """Return a dummy async context manager to be patched as open_connection."""
