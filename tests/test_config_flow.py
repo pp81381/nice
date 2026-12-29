@@ -1,12 +1,14 @@
 """Test the Nice config flow."""
 
 from contextlib import asynccontextmanager
+from typing import Any
 
-import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+import probatio as vol
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nice.const import (
@@ -26,7 +28,7 @@ from .const import (
     TEST_COVER_1_INPUT,
     TEST_COVER_1_TITLE,
 )
-from .util import get_suggested_values_from_schema, init_integration
+from .util import init_integration
 
 CONTROLLER_TITLE_UPDATE = "NiceTT6: Controller 2 Test"
 
@@ -50,13 +52,21 @@ TEST_COVER_1_INPUT_UPDATE = {
 TEST_COVER_1_UNIQUE_ID_UPDATE = "03/04"
 
 
+def get_suggested_values_from_schema(data_schema: vol.Schema) -> list[Any]:
+    """Return the suggested_value fields from a voluptuous schema."""
+    return [
+        field.description.get("suggested_value") for field in data_schema.schema.keys()
+    ]
+
 @asynccontextmanager
 async def dummy_open_connection(serial_port=None):
+    """Return a dummy async context manager to be patched as open_connection."""
     yield True
 
 
 @pytest.fixture
 def mock_open_connection_success(mocker):
+    """Patch open_connection to return a dummy async context manager."""
     mocker.patch(
         "custom_components.nice.config_flow.open_connection",
         new=dummy_open_connection,
@@ -65,6 +75,7 @@ def mock_open_connection_success(mocker):
 
 @pytest.fixture
 def mock_open_connection_failure(mocker):
+    """Patch open_connection to raise a ValueError."""
     mocker.patch(
         "custom_components.nice.config_flow.open_connection",
         side_effect=ValueError,
@@ -73,6 +84,7 @@ def mock_open_connection_failure(mocker):
 
 @pytest.fixture
 async def init_config_flow(hass: HomeAssistant, config_flow_state_override):
+    """Initialize a config flow and return the result."""
     step_id = config_flow_state_override["step_id"]
 
     result = await hass.config_entries.flow.async_init(
@@ -88,11 +100,13 @@ async def init_config_flow(hass: HomeAssistant, config_flow_state_override):
 
 @pytest.fixture
 async def config_flow_id(init_config_flow):
+    """Initialize a config flow and return the flow_id."""
     return init_config_flow["flow_id"]
 
 
 @pytest.fixture
 def mock_config_entry_before_add() -> MockConfigEntry:
+    """Return a mock config entry for the Nice integration before it is added to hass."""
     return MockConfigEntry(
         title=CONTROLLER_TITLE,
         domain=DOMAIN,
@@ -105,6 +119,7 @@ def mock_config_entry_before_add() -> MockConfigEntry:
 
 @pytest.mark.usefixtures("mock_open_connection_success")
 async def test_user_step(hass: HomeAssistant) -> None:
+    """Test the user step of the config flow."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -146,6 +161,7 @@ async def test_user_step_connection_failure(hass: HomeAssistant) -> None:
 
 
 async def test_reconfigure_step(mocker, hass, mock_config_entry):
+    """Test the reconfigure step of the config flow."""
     mocker.patch(
         "custom_components.nice.config_flow.open_connection",
         new=dummy_open_connection,
@@ -180,6 +196,7 @@ async def test_reconfigure_step(mocker, hass, mock_config_entry):
 async def test_cover_subentry(
     hass: HomeAssistant, mock_config_entry_before_add: MockConfigEntry
 ) -> None:
+    """Test adding a cover subentry to a config entry."""
     await init_integration(hass, mock_config_entry_before_add)
     result = await hass.config_entries.subentries.async_init(
         (mock_config_entry_before_add.entry_id, SUBENTRY_TYPE_COVER),
@@ -203,6 +220,7 @@ async def test_cover_subentry(
 async def test_cover_subentry_duplicate(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
+    """Test adding a duplicate cover subentry to a config entry."""
     await init_integration(hass, mock_config_entry)
     result = await hass.config_entries.subentries.async_init(
         (mock_config_entry.entry_id, SUBENTRY_TYPE_COVER),
@@ -225,6 +243,7 @@ async def test_cover_subentry_duplicate(
 async def test_cover_subentry_reconfigure(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
+    """Test reconfiguring a cover subentry in a config entry."""
     await init_integration(hass, mock_config_entry)
     existing_subentry = next(iter(mock_config_entry.subentries.values()))
     result = await mock_config_entry.start_subentry_reconfigure_flow(

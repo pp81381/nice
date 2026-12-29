@@ -1,3 +1,5 @@
+"""Constants for the Nice integration."""
+
 from typing import Final
 
 DOMAIN: Final = "nice"

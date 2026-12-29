@@ -1,8 +1,7 @@
-"""Config flow for Nice integration."""
+"""Config flow for the Nice integration."""
 
 from typing import Any
 
-import probatio as vol
 from homeassistant.config_entries import (
     SOURCE_RECONFIGURE,
     SOURCE_USER,
@@ -15,6 +14,7 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
 from nicett6.tt6_connection import open_connection
+import probatio as vol
 from serial import SerialException
 
 from .const import (
@@ -30,6 +30,7 @@ from .const import (
 
 
 async def validate_serial_port(serial_port: str) -> bool:
+    """Validate that the serial port is valid by trying to open it."""
     try:
         async with open_connection(serial_port):
             pass
@@ -61,16 +62,19 @@ class NiceConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        """Delegate the initial step to the controller step."""
         return await self.async_step_controller(user_input)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        """Delegate the reconfigure step to the controller step."""
         return await self.async_step_controller(user_input)
 
     async def async_step_controller(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        """Handle the controller step."""
         errors = {}
 
         if user_input is not None:
@@ -113,14 +117,17 @@ class CoverSubentryFlowHandler(ConfigSubentryFlow):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
+        """Delegate the initial step to the cover step."""
         return await self.async_step_cover(user_input)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
+        """Delegate the reconfigure step to the cover step."""
         return await self.async_step_cover(user_input)
 
     def num_existing_subentries(self) -> int:
+        """Count the number of existing cover subentries for this config entry."""
         config_entry = self._get_entry()
         return sum(
             1
@@ -129,6 +136,12 @@ class CoverSubentryFlowHandler(ConfigSubentryFlow):
         )
 
     def get_default_name(self) -> str:
+        """
+        Generate a default name for the cover.
+
+        For a new cover, this will be "Cover X" where X is the next available number.
+        For a reconfigured cover, this will be the existing name of the cover.
+        """
         if self.source == SOURCE_USER:
             seq_num = self.num_existing_subentries() + 1
             return f"Cover {seq_num}"
@@ -141,7 +154,8 @@ class CoverSubentryFlowHandler(ConfigSubentryFlow):
     async def async_step_cover(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        errors = {}
+        """Handle the cover step."""
+        errors : dict[str, str] = {}
 
         if user_input is not None:
             # TODO: Send a pos request to validate address, node

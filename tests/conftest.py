@@ -1,9 +1,9 @@
 """Fixtures for testing."""
 
-import pytest
 from nicett6.cover import Cover
 from nicett6.tt6_cover import TT6Cover
 from nicett6.ttbus_device import TTBusDeviceAddress
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nice.const import DOMAIN
@@ -24,6 +24,7 @@ def disable_cover_manager(mocker):
 
 @pytest.fixture
 def mock_config_entry() -> MockConfigEntry:
+    """Return a mock config entry for the Nice integration."""
     return MockConfigEntry(
         title=CONTROLLER_TITLE,
         domain=DOMAIN,

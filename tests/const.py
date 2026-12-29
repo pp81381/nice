@@ -1,3 +1,5 @@
+"""Constants for the Nice integration tests."""
+
 from homeassistant.const import CONF_NAME
 
 from custom_components.nice.const import (

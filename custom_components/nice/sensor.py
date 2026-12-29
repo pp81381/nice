@@ -1,5 +1,7 @@
+"""Sensor entities for the Nice integration."""
+
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, List
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -21,7 +23,7 @@ COVER_VALUE_FN = Callable[[Cover], float | None]
 
 @dataclass(frozen=True)
 class NiceCoverSensorEntityDescription:
-    """Describes a Nice TT6 Cover"""
+    """Describes a Nice TT6 Cover."""
 
     entity_description: SensorEntityDescription
     value_fn: COVER_VALUE_FN
@@ -39,7 +41,7 @@ async def async_setup_entry(
         else UnitOfLength.INCHES
     )
 
-    cover_descriptions: List[NiceCoverSensorEntityDescription] = [
+    cover_descriptions: list[NiceCoverSensorEntityDescription] = [
         NiceCoverSensorEntityDescription(
             SensorEntityDescription(
                 key="drop",
@@ -82,7 +84,7 @@ class NiceCoverSensor(SensorEntity):
         value_fn: COVER_VALUE_FN,
         cover: Cover,
     ) -> None:
-        """A Sensor for a Cover property."""
+        """Initialize the sensor."""
         self.entity_description = entity_description
         self._value_fn = value_fn
         self._attr_unique_id = f"{cover_id}_{entity_description.key}"
@@ -93,12 +95,14 @@ class NiceCoverSensor(SensorEntity):
         self._updater = EntityUpdater(self.handle_update)
 
     async def async_added_to_hass(self):
-        """Register device notification."""
+        """Register the EntityUpdater for run time data notifications."""
         self._cover.attach(self._updater)
 
     async def async_will_remove_from_hass(self):
+        """De-register the EntityUpdater from run time data notifications."""
         self._cover.detach(self._updater)
 
     async def handle_update(self):
+        """Handle a run time data update notification."""
         self._attr_native_value = self._value_fn(self._cover)
         self.async_write_ha_state()

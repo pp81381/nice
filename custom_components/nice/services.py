@@ -1,12 +1,13 @@
+"""Support for Nice services."""
+
 import logging
 
-import probatio as vol
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import config_validation as cv, device_registry as dr
+import probatio as vol
 
 from .const import DOMAIN, SERVICE_RECONNECT
 from .runtime_data import NiceConfigEntry

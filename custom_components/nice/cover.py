@@ -1,4 +1,5 @@
-import probatio as vol
+"""Support for Nice Tubular Motor covers."""
+
 from homeassistant.components.cover import (
     ATTR_POSITION,
     CoverDeviceClass,
@@ -12,6 +13,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from nicett6.command_code import simple_command_code_names
 from nicett6.tt6_cover import TT6Cover
+import probatio as vol
 
 from .const import (
     DOMAIN,
@@ -27,7 +29,7 @@ async def async_setup_entry(
     config_entry: NiceConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the cover(s)"""
+    """Set up the cover(s)."""
     nd: NiceRuntimeData = config_entry.runtime_data
 
     for se in config_entry.subentries.values():
@@ -79,7 +81,7 @@ async def async_setup_entry(
 
 
 class NiceCover(CoverEntity):
-    """Representation of a Cover driven by a Nice Tubular Motor"""
+    """Representation of a Cover driven by a Nice Tubular Motor."""
 
     def __init__(
         self,
@@ -88,7 +90,7 @@ class NiceCover(CoverEntity):
         has_inverse_endpoints: bool,
         has_inverse_semantics: bool,
     ) -> None:
-        """Create HA entity representing a cover"""
+        """Create HA entity representing a cover."""
         self._attr_unique_id = cover_id
         self._tt6_cover: TT6Cover = tt6_cover
         self._has_inverse_endpoints = has_inverse_endpoints
@@ -112,16 +114,16 @@ class NiceCover(CoverEntity):
         await self.async_send_simple_command("move_up")
 
     async def async_close_cover(self, **kwargs) -> None:
-        """Close the cover"""
+        """Close the cover."""
         await self.async_send_simple_command("move_down")
 
     async def async_stop_cover(self, **kwargs) -> None:
-        """Stop the cover"""
+        """Stop the cover."""
         await self.async_send_simple_command("stop")
 
     async def async_set_cover_position(self, **kwargs) -> None:
         """
-        Move to an int position - 0 is closed, 100 is fully open
+        Move to an int position - 0 is closed, 100 is fully open.
 
         Normally:
         - Controller interprets 1000 as fully up
@@ -141,7 +143,7 @@ class NiceCover(CoverEntity):
 
     async def async_set_drop_percent(self, drop_percent: float) -> None:
         """
-        Move to a percent position (thousandths accuracy) - 100% is fully down
+        Move to a percent position (thousandths accuracy) - 100% is fully down.
 
         Normally:
         - Controller interprets 1000 as fully up
@@ -161,21 +163,27 @@ class NiceCover(CoverEntity):
         await self._tt6_cover.send_pos_command(pos)
 
     async def async_send_simple_command(self, command: str) -> None:
-        """Send a simple command to the Cover"""
+        """Send a simple command to the Cover."""
         await self._tt6_cover.send_simple_command(command.upper())
 
     async def async_refresh_position(self) -> None:
-        """Send a request for the current position"""
+        """Send a request for the current position."""
         await self._tt6_cover.send_pos_request()
 
     async def async_added_to_hass(self) -> None:
-        """Register device notification."""
+        """Register the EntityUpdater for run time data notifications."""
         self._tt6_cover.cover.attach(self._updater)
 
     async def async_will_remove_from_hass(self) -> None:
+        """De-register the EntityUpdater from run time data notifications."""
         self._tt6_cover.cover.detach(self._updater)
 
     async def handle_update(self) -> None:
+        """
+        Handle an update of the underlying Cover.
+
+        Called via the EntityUpdater whenever the underlying run time data updates.
+        """
         if self._has_inverse_semantics:
             self._attr_is_opening = self._tt6_cover.cover.is_going_down
             self._attr_is_closing = self._tt6_cover.cover.is_going_up

@@ -1,11 +1,11 @@
 """Test component setup."""
 
-import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nice.const import DOMAIN
@@ -21,6 +21,7 @@ async def test_async_setup(hass: HomeAssistant, mock_config_entry: MockConfigEnt
 
 @pytest.fixture
 def mock_config_entry_v1() -> MockConfigEntry:
+    """Return a mock config entry for the Nice integration with version 1 data."""
     return MockConfigEntry(
         title="Projector Screen",
         domain=DOMAIN,
@@ -95,6 +96,7 @@ def mock_config_entry_v1() -> MockConfigEntry:
 def mock_config_entry_v1_added_to_hass(
     hass: HomeAssistant, mock_config_entry_v1: MockConfigEntry
 ) -> MockConfigEntry:
+    """Add the mock config entry to hass and return it."""
     mock_config_entry_v1.add_to_hass(hass)
     return mock_config_entry_v1
 
@@ -105,6 +107,7 @@ def mock_v1_devices(
     device_registry: dr.DeviceRegistry,
     mock_config_entry_v1_added_to_hass: MockConfigEntry,
 ) -> None:
+    """Create devices in the device registry for the mock config entry."""
     config_entry_id = mock_config_entry_v1_added_to_hass.entry_id
     data = mock_config_entry_v1_added_to_hass.data
     for controller_id, controller_config in data["controllers"].items():
