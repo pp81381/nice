@@ -66,6 +66,12 @@
     },
     "config_entry_not_found": {
       "message": "Config entry not found for device: {device_id}"
+    },
+    "migration_controller_data_not_found": {
+      "message": "Can't migrate configuration - controller data not found"
+    },
+    "migration_multiple_controllers_not_supported": {
+      "message": "Can't migrate configuration with multiple controllers"
     }
   },
   "selector": {

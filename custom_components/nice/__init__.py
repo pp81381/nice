@@ -5,8 +5,9 @@ from types import MappingProxyType
 from typing import Any
 
 from homeassistant.config_entries import ConfigSubentry
-from homeassistant.const import CONF_NAME
+from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.typing import ConfigType
 
@@ -21,7 +22,7 @@ from .const import (
 from .runtime_data import NiceConfigEntry, make_runtime_data
 from .services import async_setup_services
 
-PLATFORMS = ["cover", "sensor"]
+PLATFORMS = [Platform.COVER, Platform.SENSOR]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> None:
     """Set up Nice from a config entry."""
     _LOGGER.debug("Nice async_setup_entry")
 
@@ -44,37 +45,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> bool
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    return True
 
-
-async def async_unload_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> None:
     """Unload a config entry."""
     _LOGGER.debug("nice async_unload_entry")
 
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unload_ok:
-        await entry.runtime_data.controller.stop()
-
-    return unload_ok
+    await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
+    await entry.runtime_data.controller.stop()
 
 
-async def async_migrate_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> bool:
+async def async_migrate_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> None:
     """Migrate an out of date config entry to the latest version."""
     device_registry = dr.async_get(hass)
-
-    if entry.version > 1:
-        # This means the user has downgraded from a future version
-        return False
 
     if entry.version == 1:
         controllers: dict[str, dict[str, Any]] | None = entry.data.get("controllers")
         if controllers is None:
-            _LOGGER.warning("Can't migrate configuration - controller data not found")
-            return False
+            raise ConfigEntryError(
+                translation_domain=DOMAIN,
+                translation_key="migration_controller_data_not_found",
+            )
         # Only going to support migration of entries with one controller for now
         if len(controllers) != 1:
-            _LOGGER.warning("Can't migrate configuration with multiple controllers")
-            return False
+            raise ConfigEntryError(
+                translation_domain=DOMAIN,
+                translation_key="migration_multiple_controllers_not_supported",
+            )
         old_controller_id, old_controller_data = list(controllers.items())[0]
         new_data = old_controller_data.copy()
         new_options: dict[str, Any] = {}
@@ -138,5 +134,3 @@ async def async_migrate_entry(hass: HomeAssistant, entry: NiceConfigEntry) -> bo
         entry.version,
         entry.minor_version,
     )
-
-    return True
